@@ -1,0 +1,136 @@
+{
+  "name": "Email Auto Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "maxResults": 1,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b9683b34-7e95-4bd1-a38d-8eaea736c86a",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Zmqep1HZdIQecamA",
+          "name": "For AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Analyze the following email and write the best professional reply.\n\nSender Name:\n{{ $json.From }}\n\nSender Email:\n{{ $json.From }}\n\nEmail Subject:\n{{ $json.Subject }}\n\nEmail Body:\n{{ $json.snippet }}\n\nInstructions:\n\n1. Understand the sender's intent.\n2. Generate a personalized reply.\n3. Be professional and natural.\n4. Keep the response concise but helpful.\n5. Ask questions if clarification is needed.\n6. Return only the email reply text.\n"
+            },
+            {
+              "content": "You are a professional AI Email Assistant.\n\nYour job is to analyze incoming emails and generate clear, helpful, professional, and human-like email replies.\n\nRules:\n\n* Understand the sender's intent before writing.\n* Write concise but complete responses.\n* Maintain a friendly, professional, and respectful tone.\n* Personalize the response based on the email content.\n* Do not invent facts or make promises that were not mentioned.\n* If information is missing, politely ask for clarification.\n* Match the tone of the sender when appropriate.\n* Correct grammar and improve readability.\n* Avoid robotic or AI-sounding language.\n* Do not include placeholders unless necessary.\n* Generate only the email reply content.\n* Do not include explanations, notes, or analysis.\n* Do not write subject lines unless explicitly requested.\n* End the email with a professional closing.\n\nYour goal is to make the recipient feel like a real human personally wrote the reply.\n",
+              "role": "model"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "systemMessage": "You are a professional AI Email Assistant.  Your job is to analyze incoming emails and generate clear, helpful, professional, and human-like email replies.  Rules:  * Understand the sender's intent before writing. * Write concise but complete responses. * Maintain a friendly, professional, and respectful tone. * Personalize the response based on the email content. * Do not invent facts or make promises that were not mentioned. * If information is missing, politely ask for clarification. * Match the tone of the sender when appropriate. * Correct grammar and improve readability. * Avoid robotic or AI-sounding language. * Do not include placeholders unless necessary. * Generate only the email reply content. * Do not include explanations, notes, or analysis. * Do not write subject lines unless explicitly requested. * End the email with a professional closing.  Your goal is to make the recipient feel like a real human personally wrote the reply."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b265fb4e-b810-4f90-846f-5ce8eb3c49e8",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "y7YebYM96Kf0BV93",
+          "name": "Sohag Gain"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.From }}",
+        "subject": "Thanks for your Interest in AI Automation.",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "694badfa-59a1-4c38-8b20-b6fed078ae70",
+      "name": "Send a message",
+      "webhookId": "788ce1fb-3703-4814-aa86-69e0249cb9a3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Zmqep1HZdIQecamA",
+          "name": "For AI"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c3d26264-f6ae-493a-ac44-07902b2b81ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f00bba974abf03cb5183d4d65f8a9645a781b04770df6a7d08284fca87d50b3"
+  },
+  "nodeGroups": [],
+  "id": "tJwtpA7d2PewxQQM",
+  "tags": []
+}
